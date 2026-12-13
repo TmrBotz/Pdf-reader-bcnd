@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF</title>
+    <style>
+        html, body { margin: 0; height: 100%; background: #f1f5f9; font-family: sans-serif; }
+        body { display: flex; flex-direction: column; }
+        #title { padding: 10px 14px; font-size: 14px; background: #fff; border-bottom: 1px solid #e2e8f0; white-space: pre-line; }
+        iframe { flex: 1; width: 100%; border: 0; }
+    </style>
+</head>
+<body>
+    <div id="title">Loading...</div>
+    <iframe id="pdf" title="PDF"></iframe>
+    <script>
+        // value is escaped by Jinja's tojson, safe to use inside <script>
+        const mediaId = {{ id|tojson }};
+        (async () => {
+            const titleEl = document.getElementById("title");
+            try {
+                const r = await fetch(`/api/id/${encodeURIComponent(mediaId)}`);
+                if (!r.ok) { titleEl.textContent = "PDF not found"; return; }
+                const d = await r.json();
+                titleEl.textContent = d.title;
+                document.title = (d.title || "PDF").split("\n")[0];
+                document.getElementById("pdf").src = d.read;   // /pdf/<id>/<name>
+            } catch (e) { titleEl.textContent = "Failed to load PDF"; }
+        })();
+    </script>
+</body>
+</html>
